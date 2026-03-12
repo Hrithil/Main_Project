@@ -1,0 +1,187 @@
+{% extends "base2.html" %}
+{% load static %}
+
+{% block title %}Approval page{% endblock %}
+
+{% block style %}
+<style>
+/* Buttons inside action column */
+.table td a.btn {
+    padding: 5px 10px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    transition: 0.3s;
+}
+
+/* Approve button */
+.table td a.btn-success {
+    background-color: #28a745;
+    border: none;
+    color: white;
+}
+
+.table td a.btn-success:hover {
+    background-color: #218838;
+    transform: scale(1.05);
+}
+
+/* Disapprove button */
+.table td a.btn-danger {
+    background-color: #dc3545;
+    border: none;
+    color: white;
+}
+
+.table td a.btn-danger:hover {
+    background-color: #c82333;
+    transform: scale(1.05);
+}
+
+/* Block / Re-approve button */
+.table td a.btn-warning {
+    background-color: #ffc107;
+    border: none;
+    color: #212529;
+}
+
+.table td a.btn-warning:hover {
+    background-color: #e0a800;
+    transform: scale(1.05);
+}
+
+.table td a.btn-primary {
+    background-color: #007bff;
+    border: none;
+    color: white;
+}
+
+.table td a.btn-primary:hover {
+    background-color: #0069d9;
+    transform: scale(1.05);
+}
+
+/* Badges */
+.table td span.badge {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+/* Approved badge */
+.table td span.badge-success {
+    background-color: #28a745;
+    color: white;
+}
+
+/* Blocked badge */
+.table td span.badge-danger {
+    background-color: #dc3545;
+    color: white;
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;">
+        <i class="fas fa-user-check"></i> Approvals
+    </h3>
+
+
+    <div class="card" style="background:#161b22; border:1px solid aqua;">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-bordered m-0 text-center">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Designation</th>
+                            <th>Department</th>
+                            <th>Status / Action</th>
+                            <th>Delete</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for u in user %}
+                        <tr>
+
+                            <!-- IMAGE -->
+                            <td class="align-middle">
+                                {% if u.user_type == 2 %}
+                                    <img src="{{ u.teamleader.image.url }}"
+                                         class="img-thumbnail"
+                                         style="width:60px; height:60px; border:1px solid aqua;">
+                                {% elif u.user_type == 3 %}
+                                    <img src="{{ u.executive.image.url }}"
+                                         class="img-thumbnail"
+                                         style="width:60px; height:60px; border:1px solid aqua;">
+                                {% endif %}
+                            </td>
+
+                            <!-- NAME -->
+                            <td class="align-middle">{{ u.first_name }} {{ u.last_name }}</td>
+
+                            <!-- EMAIL -->
+                            <td class="align-middle">{{ u.email }}</td>
+
+                            <!-- DESIGNATION -->
+                            <td class="align-middle">
+                                {% if u.user_type == 2 %}
+                                    {{ u.teamleader.designation }}
+                                {% elif u.user_type == 3 %}
+                                    {{ u.executive.designation }}
+                                {% endif %}
+                            </td>
+
+                            <!-- DEPARTMENT -->
+                            <td class="align-middle">
+                                {% if u.user_type == 2 %}
+                                    {{ u.teamleader.department.deptName }}
+                                {% elif u.user_type == 3 %}
+                                    {{ u.executive.department.deptName }}
+                                {% endif %}
+                            </td>
+
+                            <!-- ACTION BUTTONS -->
+                            <td class="align-middle">
+                                {% if u.status == 0 %}
+                                    <a href="{% url 'approve' u.id %}" 
+                                       class="btn btn-success btn-sm">Approve</a>
+
+                                    <a href="{% url 'disapprove' u.id %}" 
+                                       class="btn btn-danger btn-sm">Disapprove</a>
+
+                                {% elif u.status == 1 %}
+                                    <span class="badge badge-success">Approved</span>
+
+                                {% elif u.status == 2 %}
+                                    <span class="badge badge-danger">Disapproved</span>
+
+                                {% endif %}
+                            </td>
+
+                            <td class="align-middle">
+                                
+                                <a href="{% url 'delete_user' u.id %}" class="btn btn-sm btn-danger m-2" style="border-radius:20px;"
+                                    onclick="return confirm('Are you sure you want to delete this user?');">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

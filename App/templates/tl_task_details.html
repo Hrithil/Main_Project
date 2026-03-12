@@ -1,0 +1,97 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block title %}Task Details{% endblock %}
+
+{% block style %}
+<style>
+    .task-card {
+        background-color: #161b22;
+        border: 2px solid aqua;
+        border-radius: 12px;
+        padding: 25px;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;">
+        <i class="fas fa-clipboard-list"></i> Task Details
+    </h3>
+
+    <div class="task-card card shadow-lg">
+
+        <div class="card-body">
+
+            <!-- CLIENT DETAILS -->
+            <h5 style="color: aqua;">Client Details</h5>
+            <hr class="bg-secondary">
+            <p><strong>Name:</strong> {{ task.client_name }}</p>
+            <p><strong>Email:</strong> {{ task.client_email }}</p>
+            <p><strong>Address:</strong> {{ task.client_address }}</p>
+
+            <!-- WORK DETAILS -->
+            <h5 class="mt-4" style="color: aqua;">Work Requirements</h5>
+            <hr class="bg-secondary">
+            <p>{{ task.work_requirement }}</p>
+
+            <h5 class="mt-4" style="color: aqua;">Task Description</h5>
+            <hr class="bg-secondary">
+            <p>{{ task.task_description }}</p>
+
+            <!-- SERVICE & DATE -->
+            <h5 class="mt-4" style="color: aqua;">Task Schedule</h5>
+            <hr class="bg-secondary">
+            <p><strong>Service:</strong> {{ task.service.serviceName }}</p>
+            <p><strong>Start Date:</strong> {{ task.start_date }}</p>
+            <p><strong>End Date:</strong> {{ task.end_date }}</p>
+
+            <!-- STATUS -->
+            <h5 class="mt-4" style="color: aqua;">Status</h5>
+            <hr class="bg-secondary">
+            <span class="badge 
+                            {% if task.display_status == 'Pending' %}badge-warning
+                            {% elif task.display_status == 'In Progress' %}badge-info
+                            {% elif task.display_status == 'Completed' %}badge-success
+                            {% elif task.display_status == 'Not Completed' %}badge-danger
+                            {% else %}badge-secondary{% endif %}">
+                            {{ task.display_status }}
+                        </span>
+
+            <!-- ATTACHMENTS -->
+            <h5 class="mt-4" style="color: aqua;">Attachments from Admin</h5>
+            <hr class="bg-secondary">
+
+            {% if task.attachment %}
+                <a href="{{ task.attachment.url }}" download class="btn btn-outline-info btn-sm">
+                    <i class="fas fa-paperclip"></i> File
+                </a>
+            {% else %}
+                <p class="text-muted">No attachments provided.</p>
+            {% endif %}
+
+
+            <!-- Buttons -->
+            <div class="mt-4">
+                <a href="{% url 'tl_submit_task' task.id %}" class="btn btn-success m-1">
+                    <i class="fas fa-upload"></i> Submit Task
+                </a>
+
+                <a href="{% url 'tl_assign_task' task.id %}" class="btn btn-primary m-1">
+                    <i class="fas fa-share"></i> Assign to Executives
+                </a>
+                <a href="{% url 'tl_my_tasks' %}" class="btn btn-secondary m-1">
+                    <i class="fas fa-arrow-left"></i> Back to My Tasks
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

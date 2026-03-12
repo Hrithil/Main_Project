@@ -1,0 +1,64 @@
+{% extends 'base3.html' %}
+{% block title %}Submit Task List{% endblock %}
+
+{% block content %}
+
+<div class="container mt-3">
+
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;"><i class="fas fa-upload"></i> Submit Task</h3>
+
+    {% if tasks %}
+        <div class="table-responsive">
+            <table class="table table-dark table-bordered ">
+                <thead>
+                    <tr>
+                        <th>SL No</th>
+                        <th>Client Name</th>
+                        <th>Service</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                        <th>Submit</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for t in tasks %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ t.client_name }}</td>
+                        <td>{{ t.service }}</td>
+                        <td>{{ t.start_date }}</td>
+                        <td>{{ t.end_date }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if t.display_status == 'Pending' %}badge-warning
+                                {% elif t.display_status == 'In Progress' %}badge-info
+                                {% elif t.display_status == 'Completed' %}badge-success
+                                {% elif t.display_status == 'Not Completed' %}badge-danger
+                                {% else %}badge-secondary{% endif %}">
+                                {{ t.display_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="{% url 'tl_submit_task' t.id %}" 
+                               class="btn btn-outline-success btn-sm"  style="border-radius:20px;">
+                                <i class="fas fa-upload"></i> Submit
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    {% else %}
+        <div class="alert alert-info text-center">
+            No tasks assigned yet.
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

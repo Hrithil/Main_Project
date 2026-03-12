@@ -1,0 +1,246 @@
+{% extends 'base2.html' %}
+{% block title %}Services{% endblock %}
+
+{% block style %}
+<style>
+  .container-box {
+    background-color: #161b22;
+    border: 2px solid aqua;
+    border-radius: 12px;
+    max-width: 600px;
+    width: 90%;
+    margin: 60px auto;
+    padding: 30px;
+  }
+
+  .container-box h2 {
+    color: aqua;
+    text-align: center;
+    margin-bottom: 25px;
+    font-weight: bold;
+  }
+
+  .btn-custom {
+    background-color: aqua;
+    border: none;
+    color: #0d1117;
+    font-weight: 600;
+    transition: 0.3s;
+  }
+
+  .btn-custom:hover {
+    background-color: #00d4d4;
+    color: white;
+    transform: scale(1.05);
+  }
+
+  .btn-info {
+    font-weight: 600;
+  }
+
+  .toast-message {
+    position: fixed;
+    top: 25px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    z-index: 3000;
+    opacity: 0;
+    min-width: 280px;
+    max-width: 420px;
+    text-align: center;
+    transition: all 0.4s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    border-radius: 10px;
+  }
+
+  .toast-message.show {
+    opacity: 0.95;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    .container-box {
+      padding: 20px;
+      margin: 40px auto;
+    }
+    .btn-custom, .btn-info {
+      width: 100%;
+      margin: 5px 0;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+  <div class="container-box">
+    <h2>Add Service</h2>
+    <input type="hidden" id="serviceId">
+
+    <div class="form-group mb-3">
+      <input type="text" id="serviceName" class="form-control" placeholder="Enter service name" required>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-center">
+      <button type="button" class="btn btn-custom m-2" onclick="addService()">
+        <i class="fas fa-plus-circle"></i> Add
+      </button>
+      <button type="button" class="btn btn-info m-2" onclick="updateService()">
+        <i class="fas fa-edit"></i> Update
+      </button>
+    </div>
+  </div>
+
+  <h5 class="text-center mt-5" style="color: aqua;">Service List</h5>
+  <div class="table-responsive">
+    <table class="table table-dark table-bordered mt-4 text-center">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Service Name</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="serviceTableBody">
+        <!-- Dynamic rows go here -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  $(document).ready(function () {
+    loadServices();
+  });
+
+  function showMessage(message, type = 'success') {
+    if (type === 'success' || type === 'info') {
+      $('.toast-message.alert-success, .toast-message.alert-info').remove();
+    }
+
+    const toast = $(`
+      <div class="alert alert-${type} toast-message alert-dismissible fade show" role="alert">
+        ${message}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    `);
+
+    $('body').append(toast);
+    setTimeout(() => toast.addClass('show'), 50);
+
+    if (type === 'success' || type === 'info') {
+      setTimeout(() => {
+        toast.fadeTo(500, 0).slideUp(500, () => toast.remove());
+      }, 3000);
+    }
+  }
+
+  function loadServices() {
+    $.ajax({
+      url: "{% url 'get_services' %}",
+      success: function (data) {
+        $('#serviceTableBody').empty();
+        $.each(data, function (index, item) {
+          $('#serviceTableBody').append(`
+            <tr>
+              <td>${index + 1}</td>
+              <td>${item.name}</td>
+              <td>
+                <button class="btn btn-primary btn-sm m-2" onclick="editService(${item.id}, '${item.name}')">
+                  <i class="fas fa-pen"></i>
+                </button>
+                <button class="btn btn-danger btn-sm m-2" onclick="deleteService(${item.id})">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+          `);
+        });
+      }
+    });
+  }
+
+  function addService() {
+    var name = $('#serviceName').val().trim();
+    if (name === '') {
+      alert("⚠️ Please enter a service name!");
+      return;
+    }
+
+    $.ajax({
+      type: 'POST',
+      url: "{% url 'add_service' %}",
+      data: {
+        'name': name,
+        'csrfmiddlewaretoken': '{{ csrf_token }}'
+      },
+      success: function (response) {
+        if (response.success) {
+          $('#serviceName').val('');
+          loadServices();
+          showMessage("Service added successfully!");
+        } else {
+          showMessage(response.error, 'danger');
+        }
+      }
+    });
+  }
+
+  function editService(id, name) {
+    $('#serviceId').val(id);
+    $('#serviceName').val(name);
+  }
+
+  function updateService() {
+    var id = $('#serviceId').val();
+    var name = $('#serviceName').val().trim();
+
+    if (id === '' || name === '') {
+      alert("⚠️ Please select a service and enter a new name!");
+      return;
+    }
+
+    $.ajax({
+      type: 'POST',
+      url: "{% url 'update_service' %}",
+      data: {
+        'id': id,
+        'name': name,
+        'csrfmiddlewaretoken': '{{ csrf_token }}'
+      },
+      success: function (response) {
+        if (response.success) {
+          $('#serviceId').val('');
+          $('#serviceName').val('');
+          loadServices();
+          showMessage("Service updated successfully!");
+        } else {
+          showMessage(response.error, 'danger');
+        }
+      }
+    });
+  }
+
+  function deleteService(id) {
+    if (confirm("🗑️ Are you sure you want to delete this service?")) {
+      $.ajax({
+        type: 'POST',
+        url: "{% url 'delete_service' %}",
+        data: {
+          'id': id,
+          'csrfmiddlewaretoken': '{{ csrf_token }}'
+        },
+        success: function (response) {
+          if (response.success) {
+            loadServices();
+            showMessage("Service deleted successfully!");
+          } else {
+            showMessage("Failed to delete service.", 'danger');
+          }
+        }
+      });
+    }
+  }
+</script>
+{% endblock %}

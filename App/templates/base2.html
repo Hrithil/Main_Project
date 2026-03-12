@@ -1,0 +1,236 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+
+    <!-- Bootstrap + Icons -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{% static 'styles/style2.css' %}">
+
+    {% block style %}{% endblock %}
+</head>
+
+<body>
+
+<!-- Floating Toast Messages -->
+{% if messages %}
+<div id="floating-messages">
+    {% for message in messages %}
+        <div class="alert 
+            {% if message.tags == 'error' %}alert-danger
+            {% else %}alert-{{ message.tags }}{% endif %} 
+            alert-dismissible toast-message" role="alert">
+            <h6>{{ message }}</h6>
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+
+
+<!-- Top Navbar -->
+<div class="top-navbar d-flex justify-content-between align-items-center">
+
+    <div>
+        <span class="hamburger-btn" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+        </span>
+        <h5 class="ml-3 mt-1 d-inline">DMS Admin Panel</h5>
+    </div>
+
+    <!-- Logout (visible only on large screens) -->
+    <a href="" class="btn btn-danger btn-sm font-weight-bold d-none d-md-inline-block" data-toggle="modal" data-target="#logoutModal">
+        <i class="fas fa-power-off"></i> Logout
+    </a>
+
+</div>
+
+<!-- Sidebar -->
+<div id="sidebar" class="sidebar">
+    <nav class="nav flex-column">
+
+        <a class="nav-link" href="{% url 'admin_home' %}">
+            <i class="fas fa-home"></i>
+            <span class="text">Dashboard</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'approval_page' %}">
+            <span class="icon-wrap">
+                <i class="fas fa-user-check"></i>
+                {% if approval_count > 0 %}
+                    <span class="count-badge">{{ approval_count }}</span>
+                {% endif %}
+            </span>
+            <span class="text">Approvals</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'services' %}">
+            <i class="fas fa-cogs"></i>
+            <span class="text">Add Services</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'departments' %}">
+            <i class="fas fa-building"></i>
+            <span class="text">Add Departments</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'generate_task' %}">
+            <i class="fas fa-plus-circle"></i>
+            <span class="text">Generate Task</span>
+        </a>
+
+
+        <a class="nav-link" href="{% url 'admin_task_assign_list' %}">
+            <i class="fas fa-eye"></i>
+            <span class="text">View Tasks</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'view_assigned_tasks' %}">
+            <i class="fas fa-tasks"></i>
+            <span class="text">View Assigned Tasks</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'admin_task_status' %}">
+            <i class="fas fa-chart-bar"></i>
+            <span class="text">Task Status</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'reset_page' %}">
+            <i class="fas fa-key"></i>
+            <span class="text">Reset Password</span>
+        </a>
+
+        <!-- Logout (visible only on mobile) -->
+        <a href="" class="nav-link d-md-none text-danger" data-toggle="modal" data-target="#logoutModal">
+            <i class="fas fa-power-off"></i>
+            <span class="text">Logout</span>
+        </a>
+
+    </nav>
+</div>
+
+<!-- Main Content -->
+<div id="content" class="content main-content">
+    {% block content %}
+    {% endblock %}
+</div>
+
+<!-- Footer Fixed Bottom -->
+<footer class="footer-fixed bg-dark text-white text-center py-3">
+    <p class="m-0">
+      © 2025 Digital Marketing Management System |
+      <a href="#" data-toggle="modal" data-target="#contactModal">Contact Support</a>
+    </p>
+</footer>
+
+<!-- 🧾 Logout Confirmation Modal -->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background-color: #0d1117; border: 2px solid aqua; color: white; border-radius: 12px;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="logoutModalLabel" style="color: aqua; font-weight: bold;">
+          Confirm Logout
+        </h5>
+        <button type="button" class="close text-light" data-dismiss="modal" aria-label="Close" style="font-size: 1.5rem;">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body text-center">
+        <p class="text-light mb-3">Are you sure you want to log out from your admin account?</p>
+        <i class="fas fa-question-circle" style="font-size: 2.5rem; color: aqua;"></i>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <a href="{% url 'logout_fun' %}" class="btn btn-danger">Yes, Logout</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Contact Modal -->
+<div class="modal fade" id="contactModal">
+  <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+          <div class="modal-header text-white">
+              <h5 class="modal-title">Contact Support</h5>
+              <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+          </div>
+
+          <div class="modal-body">
+              <form method="POST" action="#">
+                {% csrf_token %}
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="Your Name" required>
+                </div>
+
+                <div class="form-group">
+                    <input type="email" class="form-control" placeholder="Your Email" required>
+                </div>
+
+                <div class="form-group">
+                    <textarea class="form-control" rows="4" placeholder="Your Message" required></textarea>
+                </div>
+
+                <button class="btn btn-info btn-block">Send Message</button>
+            </form>
+
+          </div>
+      </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+
+<!-- Sidebar + Toast Script -->
+<script>
+const sidebar = document.getElementById("sidebar");
+const content = document.getElementById("content");
+const toggleBtn = document.getElementById("sidebarToggle");
+
+toggleBtn.addEventListener("click", () => {
+    // For mobile, toggle expanded
+    if (window.innerWidth <= 768) {
+        sidebar.classList.toggle("expanded");
+        content.classList.toggle("expanded");
+    } else {
+        // For desktop, toggle collapsed
+        sidebar.classList.toggle("collapsed");
+        content.classList.toggle("expanded");
+    }
+});
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    const alerts = document.querySelectorAll(".toast-message");
+
+    alerts.forEach((alert, index) => {
+        setTimeout(() => alert.classList.add("show"), 100 * index);
+
+        if (alert.classList.contains("alert-success") ||
+            alert.classList.contains("alert-info")) {
+
+            setTimeout(() => {
+                alert.classList.remove("show");
+                alert.style.opacity = 0;
+            }, 3000);
+
+            setTimeout(() => alert.remove(), 4000);
+        }
+    });
+});
+</script>
+
+</body>
+</html>

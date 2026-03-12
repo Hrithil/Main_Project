@@ -1,0 +1,205 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block style %}
+<style>
+    .card {
+        background-color: #161b22;
+        border: 2px solid aqua;
+        border-radius: 12px;
+        padding: 25px;
+    }
+
+    label {
+        font-weight: bold;
+        color: aqua;
+    }
+
+    .form-control, .form-select {
+        background: #0d1117;
+        border: 1px solid aqua;
+        color: white;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background: #0d1117;
+        border-color: #0dcaf0;
+        box-shadow: 0 0 2px aqua;
+        color: white;
+    }
+
+    .btn-submit {
+        background: aqua;
+        color: black;
+        font-weight: bold;
+        border-radius: 25px;
+        padding: 10px 20px;
+        transition: 0.3s;
+        border: none;
+    }
+
+    .btn-submit:hover {
+        background: #0dcaf0;
+        color: black;
+        box-shadow: 0 0 5px aqua;
+    }
+
+    .btn-cancel {
+        background: grey;
+        color: black;
+        font-weight: bold;
+        border-radius: 25px;
+        padding: 10px 20px;
+        transition: 0.3s;
+        border: none;
+    }
+
+    .btn-cancel:hover {
+        background: #595858;
+        color: black;
+        box-shadow: 0 0 5px grey;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;"><i class="fas fa-edit"></i> Edit Profile</h3>
+
+    <div class="card shadow-lg p-3">
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="row">
+
+                <!-- IMAGE SECTION -->
+                <div class="col-md-3 text-center mb-3">
+                    {% if tl.image %}
+                    <img src="{{ tl.image.url }}" class="rounded-circle border border-info mb-3"
+                         style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                    <img src="{% static 'images/default_profile.png' %}"
+                         class="rounded-circle border border-info mb-3"
+                         style="width: 150px; height: 150px;">
+                    {% endif %}
+
+                    <input type="file" name="image" class="form-control-file text-info">
+                </div>
+
+                <!-- FORM FIELDS -->
+                <div class="col-md-9">
+
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" name="first_name" class="form-control"
+                               value="{{ request.user.first_name }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" name="last_name" class="form-control"
+                               value="{{ request.user.last_name }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" name="username" class="form-control"
+                            value="{{ request.user.username }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea name="address" class="form-control" rows="2" required>{{ tl.address }}</textarea>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="text" name="phone" class="form-control"
+                               value="{{ tl.phone }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control"
+                            value="{{ request.user.email }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Designation</label>
+                        <select name="designation" class="form-control" id="designationDropdown" required>
+                            {% for d in designations %}
+                                <option value="{{ d }}" {% if tl.designation == d %}selected{% endif %}>
+                                    {{ d }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select name="department" class="form-control" id="departmentDropdown" required>
+                            {% for dept in departments %}
+                                <option value="{{ dept.id }}" {% if tl.department.id == dept.id %}selected{% endif %}>
+                                    {{ dept.deptName }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <button class="btn btn-submit btn-block mt-3">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+
+                    <a href="{% url 'tl_profile' %}" class="btn btn-cancel btn-block mt-2">
+                       <i class="fas fa-times-circle"></i> Cancel
+                    </a>
+
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Designation highlight
+    const selectedDesignation = "{{ tl.designation }}";
+    const designationDropdown = document.getElementById("designationDropdown");
+
+    if (designationDropdown) {
+        for (let option of designationDropdown.options) {
+            if (option.value === selectedDesignation) {
+                option.style.backgroundColor = "#11333f";
+                option.style.color = "aqua";
+            }
+        }
+    }
+
+    // Department highlight
+    const selectedDepartment = "{{ tl.department.id }}";
+    const departmentDropdown = document.getElementById("departmentDropdown");
+
+    if (departmentDropdown) {
+        for (let option of departmentDropdown.options) {
+            if (option.value === selectedDepartment) {
+                option.style.backgroundColor = "#11333f";
+                option.style.color = "aqua";
+            }
+        }
+    }
+
+});
+</script>
+
+{% endblock %}

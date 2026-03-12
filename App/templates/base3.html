@@ -1,0 +1,225 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+
+    <!-- Bootstrap + Icons -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{% static 'styles/style2.css' %}">
+    {% block style %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Floating Toast Messages -->
+{% if messages %}
+<div id="floating-messages">
+    {% for message in messages %}
+        <div class="alert 
+            {% if message.tags == 'error' %}alert-danger
+            {% else %}alert-{{ message.tags }}{% endif %} 
+            alert-dismissible toast-message" role="alert">
+            <h6>{{ message }}</h6>
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Top Navbar -->
+<div class="top-navbar d-flex justify-content-between align-items-center">
+    <div>
+        <span class="hamburger-btn" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+        </span>
+        <h5 class="ml-3 mt-1 d-inline">DMS TeamLearder Panel</h5>
+    </div>
+
+    <!-- Logout (Desktop) -->
+    <a href="" class="btn btn-danger btn-sm font-weight-bold d-none d-md-inline-block" data-toggle="modal" data-target="#logoutModal">
+        <i class="fas fa-power-off"></i> Logout
+    </a>
+</div>
+
+
+<!-- SIDEBAR -->
+<div id="sidebar" class="sidebar">
+    <nav class="nav flex-column">
+
+        <a class="nav-link" href="{% url 'tl_home' %}">
+            <i class="fas fa-home"></i>
+            <span class="text">Dashboard</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'tl_my_tasks' %}">
+            <i class="fas fa-tasks"></i>
+            <span class="text">My Tasks</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'tl_submit_task_list' %}">
+            <i class="fas fa-upload"></i>
+            <span class="text">Submit Task</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'tl_assign_task_list' %}">
+            <i class="fas fa-share"></i>
+            <span class="text">Assign Task</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'tl_view_assigned_tasks' %}">
+            <i class="fas fa-eye"></i>
+            <span class="text">View Assigned Tasks</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'tl_exec_submissions' %}">
+            <i class="fas fa-users"></i>
+            <span class="text">Executive Submissions</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'tl_task_history' %}">
+            <i class="fas fa-history"></i>
+            <span class="text">Task History</span>
+        </a>
+
+        <a class="nav-link" href="{% url 'tl_profile' %}">
+            <i class="fas fa-user"></i>
+            <span class="text">Profile</span>
+        </a>
+
+        <a class="nav-link d-md-none text-danger" data-toggle="modal" data-target="#logoutModal">
+            <i class="fas fa-power-off"></i>
+            <span class="text">Logout</span>
+        </a>
+
+    </nav>
+</div>
+
+
+
+
+
+<!-- MAIN CONTENT -->
+<div id="content" class="content main-content">
+    {% block content %}
+    {% endblock %}
+</div>
+
+
+<!-- FOOTER -->
+<!-- Footer Fixed Bottom -->
+<footer class="footer-fixed bg-dark text-white text-center py-3">
+    <p class="m-0">
+      © 2025 Digital Marketing Management System |
+      <a href="#" data-toggle="modal" data-target="#contactModal">Contact Support</a>
+    </p>
+</footer>
+
+
+<!-- LOGOUT MODAL -->
+<div class="modal fade" id="logoutModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background:#0d1117; border:2px solid aqua; color:white;">
+      
+      <div class="modal-header border-0">
+        <h5 class="modal-title" style="color:aqua;">Confirm Logout</h5>
+        <button type="button" class="close text-light" data-dismiss="modal">&times;</button>
+      </div>
+
+      <div class="modal-body text-center">
+        <p>Are you sure want to logout?</p>
+        <i class="fas fa-question-circle" style="font-size:2.5rem;color:aqua;"></i>
+      </div>
+
+      <div class="modal-footer border-0 justify-content-center">
+        <button class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <a href="{% url 'logout_fun' %}" class="btn btn-danger">Logout</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- CONTACT MODAL -->
+<div class="modal fade" id="contactModal">
+  <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+
+          <div class="modal-header text-white">
+              <h5 class="modal-title">Contact Support</h5>
+              <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+          </div>
+
+          <div class="modal-body">
+              <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="Your Name" required>
+                </div>
+
+                <div class="form-group">
+                    <input type="email" class="form-control" placeholder="Your Email" required>
+                </div>
+
+                <div class="form-group">
+                    <textarea class="form-control" rows="4" placeholder="Your Message" required></textarea>
+                </div>
+
+                <button class="btn btn-info btn-block">Send Message</button>
+
+              </form>
+          </div>
+
+      </div>
+  </div>
+</div>
+
+
+<!-- JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<script>
+const sidebar = document.getElementById("sidebar");
+const content = document.getElementById("content");
+const toggleBtn = document.getElementById("sidebarToggle");
+
+toggleBtn.addEventListener("click", () => {
+    if (window.innerWidth <= 768) {
+        sidebar.classList.toggle("expanded");
+        content.classList.toggle("expanded");
+    } else {
+        sidebar.classList.toggle("collapsed");
+        content.classList.toggle("expanded");
+    }
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    const alerts = document.querySelectorAll(".toast-message");
+
+    alerts.forEach((alert, index) => {
+        setTimeout(() => alert.classList.add("show"), 100 * index);
+
+        if (alert.classList.contains("alert-success") ||
+            alert.classList.contains("alert-info")) {
+
+            setTimeout(() => {
+                alert.classList.remove("show");
+                alert.style.opacity = 0;
+            }, 3000);
+
+            setTimeout(() => alert.remove(), 4000);
+        }
+    });
+});
+</script>
+
+</body>
+</html>

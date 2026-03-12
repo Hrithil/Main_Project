@@ -1,0 +1,188 @@
+{% extends "base2.html" %}
+{% block title %}Task Updates{% endblock %}
+
+{% block content %}
+<div class="container mt-3">
+
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;"><i class="fas fa-tasks"></i>
+        Task Updates: {{ task.work_requirement }}
+    </h3>
+
+    <!-- ================================ -->
+    <!-- TEAM LEADER UPDATES CARD -->
+    <!-- ================================ -->
+    <div class="card mb-4" style="background:#0d1117; border:1px solid aqua;">
+        <div class="card-header" style="background:#0dcaf0; color:black; font-weight:bold;">
+            Team Leader Updates
+        </div>
+
+        <div class="card-body">
+            {% if tl_updates %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-dark table-hover text-center">
+                    <thead>
+<tr>
+    <th>Team Leader</th>
+    <th>Start</th>
+    <th>End</th>
+    <th>Progress</th>
+    <th>Status</th>
+    <th>Last Updated</th>
+    <th>Daily Updates</th>
+</tr>
+</thead>
+
+<tbody>
+{% for tl in tl_updates %}
+<tr>
+    <td>{{ tl.teamleader.first_name }}</td>
+    <td>{{ tl.task.start_date|date:"d-m-Y" }}</td>
+    <td>{{ tl.task.end_date|date:"d-m-Y" }}</td>
+
+    <!-- PROGRESS BAR -->
+    <td>
+        <div class="position-relative mb-1" style="height: 20px;">
+            <div class="progress" style="height: 100%;">
+                <div class="progress-bar 
+                    {% if tl.display_status == 'Pending' %}bg-warning
+                    {% elif tl.display_status == 'In Progress' %}bg-info
+                    {% elif tl.display_status == 'Completed' %}bg-success
+                    {% elif tl.display_status == 'Not Completed' %}bg-danger
+                    {% else %}bg-secondary{% endif %}"
+                    role="progressbar"
+                    style="width: {{ tl.progress }}%; height: 100%;">
+                </div>
+            </div>
+            <span class="position-absolute w-100 text-center"
+                style="top: 0; left: 0; line-height: 20px; font-size: 12px; color: black;">
+                {{ tl.progress }}%
+            </span>
+        </div>
+    </td>
+
+    <!-- STATUS -->
+    <td>
+        <span class="badge
+            {% if tl.display_status == 'Pending' %}badge-warning
+            {% elif tl.display_status == 'In Progress' %}badge-info
+            {% elif tl.display_status == 'Completed' %}badge-success
+            {% elif tl.display_status == 'Not Completed' %}badge-danger
+            {% else %}badge-secondary{% endif %}">
+            {{ tl.display_status }}
+        </span>
+    </td>
+
+    <td>{{ tl.updated_at|date:"Y-m-d H:i" }}</td>
+
+    <td>
+        <a href="{% url 'admin_tl_all_history' tl.task.id %}"
+            class="btn btn-sm btn-outline-success" style="border-radius: 20px;">
+            <i class="fas fa-history"></i> Daily Updates
+        </a>
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+
+
+                </table>
+            </div>
+
+            {% else %}
+                <p class="text-muted text-center">No TL updates yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ================================ -->
+    <!-- EXECUTIVE UPDATES CARD -->
+    <!-- ================================ -->
+    <div class="card mb-4" style="background:#0d1117; border:1px solid aqua;">
+        <div class="card-header" style="background:#0dcaf0; color:black; font-weight:bold;">
+            Executives Updates
+        </div>
+
+        <div class="card-body">
+            {% if exec_updates %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-dark table-hover text-center">
+                    <thead>
+<tr>
+    <th>Executive</th>
+    <th>Start</th>
+    <th>End</th>
+    <th>Progress</th>
+    <th>Status</th>
+    
+    <th>Last Updated</th>
+    <th>Daily Updates</th>
+</tr>
+</thead>
+
+<tbody>
+{% for ex in exec_updates %}
+<tr>
+    <td>{{ ex.executive.first_name }}</td>
+    <td>{{ ex.start_date|date:"d-m-Y" }}</td>
+    <td>{{ ex.end_date|date:"d-m-Y" }}</td>
+
+    <!-- PROGRESS BAR -->
+    <td>
+        <div class="position-relative mb-1" style="height: 20px;">
+            <div class="progress" style="height: 100%;">
+                <div class="progress-bar 
+                    {% if ex.latest_submission.display_status == 'Pending' %}bg-warning
+                    {% elif ex.latest_submission.display_status == 'In Progress' %}bg-info
+                    {% elif ex.latest_submission.display_status == 'Completed' %}bg-success
+                    {% elif ex.latest_submission.display_status == 'Not Completed' %}bg-danger
+                    {% else %}bg-secondary{% endif %}"
+                    role="progressbar"
+                    style="width: {{ ex.latest_submission.progress }}%; height: 100%;">
+                </div>
+            </div>
+            <span class="position-absolute w-100 text-center"
+                style="top: 0; left: 0; line-height: 20px; font-size: 12px; color: black;">
+                {{ ex.latest_submission.progress }}%
+            </span>
+        </div>
+    </td>
+
+    <!-- STATUS -->
+    <td>
+        <span class="badge
+            {% if ex.latest_submission.display_status == 'Pending' %}badge-warning
+            {% elif ex.latest_submission.display_status == 'In Progress' %}badge-info
+            {% elif ex.latest_submission.display_status == 'Completed' %}badge-success
+            {% elif ex.latest_submission.display_status == 'Not Completed' %}badge-danger
+            {% else %}badge-secondary{% endif %}">
+            {{ ex.latest_submission.display_status }}
+        </span>
+    </td>
+
+    
+
+    <td>{{ ex.latest_submission.updated_at|date:"Y-m-d H:i" }}</td>
+
+    <!-- VIEW UPDATES BUTTON -->
+    <td>
+        <a href="{% url 'admin_exec_all_history' ex.id %}"
+           class="btn btn-sm btn-outline-success"  style="border-radius: 20px;">
+            <i class="fas fa-history"></i> Daily Updates
+        </a>
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+
+
+                </table>
+            </div>
+
+            {% else %}
+                <p class="text-muted text-center">No Executive updates yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

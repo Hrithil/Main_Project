@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About | DMS Portal{% endblock %}
+
+{% block style %}
+<style>
+
+    /* ABOUT SECTION */
+    .about-header {
+        text-align: center;
+        padding: 70px 20px;
+        border-bottom: 2px solid aqua;
+        background: #0d1117;
+    }
+
+    .about-header h1 {
+        color: white;
+        font-weight: bold;
+        font-size: 2.5rem;
+    }
+
+    .about-header p {
+        color: #c9d1d9;
+        font-size: 1.2rem;
+        margin-top: 10px;
+    }
+
+
+    .about-content {
+        padding: 60px 20px;
+    }
+
+    .about-box {
+        background: #161b22;
+        border: 1px solid aqua;
+        border-radius: 10px;
+        padding: 30px;
+        margin-bottom: 25px;
+        transition: 0.3s ease;
+    }
+
+    .about-box:hover {
+        background: #1a212c;
+        transform: translateY(-4px);
+        box-shadow: 0 0 10px rgba(0,255,255,0.3);
+    }
+
+    .about-box h3 {
+        color: aqua;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+    .about-box p {
+        color: #cfd6dd;
+        line-height: 1.6;
+    }
+
+
+    /* CONTACT SECTION */
+    .contact-section {
+        padding: 60px 20px;
+        border-top: 2px solid aqua;
+        background-color: #0d1117;
+    }
+
+    .contact-section h2 {
+        color: white;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 40px;
+    }
+
+    .contact-box {
+        background: #161b22;
+        border: 1px solid aqua;
+        padding: 25px;
+        border-radius: 10px;
+    }
+
+    .contact-box h4 {
+        color: aqua;
+        margin-bottom: 15px;
+    }
+
+    .contact-box p {
+        color: #cfd6dd;
+        margin-bottom: 8px;
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+        background: #0d1117;
+        border: 1px solid aqua;
+        color: white;
+    }
+
+    .contact-form input::placeholder,
+    .contact-form textarea::placeholder {
+        color: #888;
+    }
+
+    .contact-btn2 {
+        background-color: aqua;
+        color: black;
+        font-weight: bold;
+        border-radius: 25px;
+        transition: 0.3s ease;
+    }
+
+    .contact-btn2:hover {
+        background-color: #0dcaf0;
+        color: white;
+    }
+
+</style>
+{% endblock %}
+
+
+
+{% block content %}
+
+<!-- ABOUT HEADER -->
+<section class="about-header">
+    <h1>About DMS Portal</h1>
+    <p>A complete workflow solution for Digital Marketing Companies</p>
+</section>
+
+
+<!-- ABOUT MAIN CONTENT -->
+<section class="about-content container">
+
+    <div class="about-box">
+        <h3>What is DMS Portal?</h3>
+        <p>
+            The Digital Marketing Management System (DMS Portal) is designed to streamline the workflow
+            of digital marketing agencies. It helps Admins, Team Leaders, and Executives collaborate
+            efficiently by providing features such as task management, role-based dashboards,
+            daily progress tracking, and file uploads.
+        </p>
+    </div>
+
+    <div class="about-box">
+        <h3>Why We Built This System</h3>
+        <p>
+            Managing multiple clients, campaigns, and tasks manually becomes inefficient and leads
+            to errors. DMS Portal solves this by offering an organized, automated, and easy-to-use
+            system for task assignment, monitoring, communication, and performance tracking.
+        </p>
+    </div>
+
+    <div class="about-box">
+        <h3>How It Works</h3>
+        <p><strong>Admin:</strong> Creates tasks, manages clients, and assigns work to Team Leaders.</p>
+        <p><strong>Team Leader:</strong> Manages their department and assigns the tasks to Executives.</p>
+        <p><strong>Executive:</strong> Completes the assigned work, uploads files, and submits daily progress.</p>
+        <p><strong>All Users:</strong> Get real-time notifications and can track workflow easily.</p>
+    </div>
+
+</section>
+
+
+
+<!-- CONTACT SECTION -->
+<section class="contact-section">
+
+    <h2>Contact Us</h2>
+
+    <div class="container">
+        <div class="row">
+
+            <!-- Contact Info -->
+            <div class="col-md-5 mb-4">
+                <div class="contact-box">
+                    <h4>Support & Communication</h4>
+                    <p><i class="fas fa-envelope"></i> support@dmsportal.com</p>
+                    <p><i class="fas fa-phone-alt"></i> +91 99999 99999</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Kochi, Kerala, India</p>
+                    <p><i class="fas fa-globe"></i> www.dmsportal.com</p>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="col-md-7 mb-4">
+                <div class="contact-box">
+                    <form class="contact-form">
+                        <h4>Send Us a Message</h4>
+
+                        <div class="form-group">
+                            <input type="text" class="form-control" placeholder="Your Name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <input type="email" class="form-control" placeholder="Your Email" required>
+                        </div>
+
+                        <div class="form-group">
+                            <textarea class="form-control" rows="4" placeholder="Your Message" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn contact-btn2 btn-block">Send Message</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

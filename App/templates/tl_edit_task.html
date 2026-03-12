@@ -1,0 +1,228 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block title %}Edit Assigned Task{% endblock %}
+
+{% block style %}
+<style>
+    .task-card {
+        background-color: #161b22;
+        border: 2px solid aqua;
+        border-radius: 12px;
+        padding: 25px;
+    }
+
+    label {
+        font-weight: bold;
+        color: aqua;
+    }
+
+    .form-control, .form-select {
+        background: #0d1117;
+        border: 1px solid aqua;
+        color: white;
+    }
+        .form-control:focus, .form-select:focus {
+        background: #0d1117;
+        border-color: #0dcaf0;
+        box-shadow: 0 0 5px aqua;
+        color: white;
+    }
+
+    .btn-submit {
+        background: aqua;
+        color: black;
+        font-weight: bold;
+        border-radius: 25px;
+        padding: 10px 20px;
+        transition: 0.3s;
+        border: none;
+    }
+
+    .btn-submit:hover {
+        background: #0dcaf0;
+        color: black;
+        box-shadow: 0 0 5px aqua;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-3">
+
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;"><i class="fas fa-edit"></i> Edit Assigned Task</h3>
+
+
+    <div class="task-card">
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <h5 class="mt-2" style="color:white; border-bottom:1px solid aqua; padding-bottom:5px;">
+                Executive Assigned
+            </h5>
+
+            <!-- EXECUTIVE DROPDOWN -->
+            <div class="form-group mt-3">
+                <label>Select Executive</label>
+                <select id="executiveDropdown" name="executive" class="form-control" style="background: #0d1117;" {% if exec_has_submitted %} disabled {% endif %} required>
+                    <option value="" disabled>-- Select Executive --</option>
+
+                    {% for exec in executives %}
+                        <option value="{{ exec.user.id }}"
+                            {% if submission.executive.id == exec.user.id %}selected{% endif %}>
+                            {{ exec.user.first_name }} {{ exec.user.last_name }}
+                            ({{ exec.department.deptName }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- PORTION OF TASK -->
+            <div class="form-group mt-3">
+                <label>Portion of Task</label>
+                <textarea name="portion" class="form-control" rows="3" required>{{ submission.portion_of_task }}</textarea>
+
+            </div>
+
+            <!-- DATES -->
+            <div class="form-row mt-3">
+                <div class="form-group col-md-6">
+                    <label>Start Date</label>
+                    <input type="date" name="start_date" class="form-control" style="background: #0d1117;"
+                           value="{{ submission.start_date|date:'Y-m-d' }}" {% if exec_has_submitted %} disabled {% endif %} required>
+                </div>
+
+                <div class="form-group col-md-6">
+                    <label>End Date</label>
+                    <input type="date" name="end_date" class="form-control" style="background: #0d1117;"
+                           value="{{ submission.end_date|date:'Y-m-d' }}" {% if exec_has_submitted %} disabled {% endif %} required>
+                </div>
+            </div>
+
+            <!-- ATTACHMENT -->
+            <div class="form-group mt-3">
+                <label>Attachment (optional)</label>
+                <input type="file" name="attachment" class="form-control">
+            </div>
+
+            {% if submission.attachment %}
+                <p class="mt-2">
+                    Current Attachment:
+                    <a href="{{ submission.attachment.url }}" class="btn btn-outline-info btn-sm" target="_blank"><i class="fas fa-eye"></i> File</a>
+                </p>
+            {% endif %}
+
+            <button class="btn btn-submit btn-block mt-4">Save Changes</button>
+            
+
+        </form>
+
+    </div>
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* =========================================
+       REQUIRED FIELD VALIDATION (GLOBAL)
+    ========================================== */
+    const requiredFields = document.querySelectorAll("input[required], textarea[required], select[required]");
+
+    requiredFields.forEach(field => {
+        field.addEventListener("input", function () {
+            if (field.value.trim() === "") {
+                field.style.border = "2px solid red";
+            } else {
+                field.style.border = "1px solid aqua";
+            }
+        });
+    });
+
+
+    /* =========================================
+       DATE VALIDATION (Start ≤ End, Start ≥ Today)
+    ========================================== */
+
+    const startDate = document.querySelector("input[name='start_date']");
+    const endDate   = document.querySelector("input[name='end_date']");
+
+    // Set min date (cannot select past date)
+    if (startDate) {
+        let today = new Date().toISOString().split("T")[0];
+        startDate.setAttribute("min", today);
+    }
+
+    // Validate dates
+    function validateDates() {
+
+        if (startDate.value) {
+            let selectedStart = new Date(startDate.value);
+            let todayDate = new Date();
+            todayDate.setHours(0, 0, 0, 0);
+
+            // Start date cannot be past
+            if (selectedStart < todayDate) {
+                startDate.style.border = "2px solid red";
+                startDate.setCustomValidity("Start Date cannot be earlier than today");
+            } else {
+                startDate.style.border = "1px solid aqua";
+                startDate.setCustomValidity("");
+            }
+        }
+
+        // Start ≤ End
+        if (startDate.value && endDate.value) {
+            if (new Date(startDate.value) > new Date(endDate.value)) {
+                endDate.style.border = "2px solid red";
+                endDate.setCustomValidity("End Date cannot be earlier than Start Date");
+            } else {
+                endDate.style.border = "1px solid aqua";
+                endDate.setCustomValidity("");
+            }
+        }
+    }
+
+    startDate.addEventListener("change", validateDates);
+    endDate.addEventListener("change", validateDates);
+
+
+    /* =========================================
+       EXECUTIVE DROPDOWN HIGHLIGHT + VALIDATION
+    ========================================== */
+
+    const selectedExecutive = "{{ submission.executive.id }}";
+    const execDropdown = document.getElementById("executiveDropdown");
+
+    if (execDropdown) {
+
+        // highlight pre-selected executive
+        if (selectedExecutive) {
+            for (let option of execDropdown.options) {
+                if (option.value === selectedExecutive) {
+                    option.style.backgroundColor = "#11333f";
+                    option.style.color = "aqua";
+                }
+            }
+        }
+
+        // dropdown required validation
+        execDropdown.addEventListener("change", function () {
+            if (execDropdown.value === "") {
+                execDropdown.style.border = "2px solid red";
+            } else {
+                execDropdown.style.border = "1px solid aqua";
+
+                // highlight selected item
+                let opt = execDropdown.options[execDropdown.selectedIndex];
+                opt.style.backgroundColor = "#11333f";
+                opt.style.color = "aqua";
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

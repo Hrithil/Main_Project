@@ -1,0 +1,72 @@
+{% extends 'base2.html' %}
+{% block title %}View Tasks{% endblock %}
+
+{% block content %}
+
+<style>
+    .fixed-col {
+        max-width: 250px;
+        white-space: normal;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+</style>
+
+<div class="container mt-3">
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;"><i class="fas fa-tasks"></i> All Assigned Tasks</h3>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-bordered mt-4 text-center">
+            <thead>
+    <tr>
+        <th>SL No</th>
+        <th>Client</th>
+        <th>Work Requirement</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>Assigned TL</th>
+        <th>Attachment</th> <!-- NEW COLUMN -->
+    </tr>
+</thead>
+
+<tbody>
+    {% for t in tasks %}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>
+            {{ t.client_name }}<br>
+            <small>({{ t.client_email }})</small>
+        </td>
+
+        <td class="fixed-col">{{ t.work_requirement }}</td>
+
+        <td>{{ t.start_date }}</td>
+        <td>{{ t.end_date }}</td>
+
+        <td>
+            {{ t.assigned_tl.first_name }} {{ t.assigned_tl.last_name }}<br>
+            <small class="text-info">({{ t.assigned_tl.teamleader.department.deptName }})</small>
+        </td>
+
+        <!-- NEW ATTACHMENT COLUMN -->
+        <td>
+            {% if t.attachment %}
+                <a href="{{ t.attachment.url }}" target="_blank" 
+                   class="btn btn-sm btn-outline-primary m-2">
+                            <i class="fas fa-eye"></i> File
+                            </a>
+            {% else %}
+                <span class="text-muted">No file</span>
+            {% endif %}
+        </td>
+
+    </tr>
+    {% endfor %}
+</tbody>
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

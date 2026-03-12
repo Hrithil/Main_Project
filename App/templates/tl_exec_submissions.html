@@ -1,0 +1,117 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block title %}Executive Task Submissions{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;">
+        <i class="fas fa-users"></i> Executive Task Submissions
+    </h3>
+
+    {% if submissions %}
+    <div class="table-responsive">
+        <table class="table table-dark table-hover table-bordered text-center">
+
+            <thead style="background: aqua; color: black; font-weight: bold;">
+                <tr>
+                    <th>SL No</th>
+                    <th>Executive</th>
+                    <th>Main Task</th>
+                    <th>Task Portion</th>
+                    <th>Progress</th>
+                    <th>Status</th>
+                    <th>Submitted On</th>
+                    <th>Daily Updates</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for sub in submissions %}
+                <tr>
+
+                    <!-- SL No -->
+                    <td>{{ forloop.counter }}</td>
+
+                    <!-- Executive -->
+                    <td>
+                        {{ sub.assignment.executive.get_full_name }}
+                        <br>
+                        <small class="text-info">
+                            ({{ sub.assignment.executive.executive.department.deptName }})
+                        </small>
+                    </td>
+
+                    <!-- Main Task -->
+                    <td style="max-width: 250px; white-space: normal;">
+                        {{ sub.assignment.task.work_requirement }} <br>
+                        <small class="text-muted">{{ sub.assignment.task.client_name }} | {{ sub.assignment.task.client_email }}</small>
+                    </td>
+
+                    <!-- Task Portion -->
+                    <td style="max-width: 220px; white-space: normal;">
+                        {{ sub.assignment.portion_of_task }}
+                    </td>
+
+                    <!-- Progress Bar -->
+                    <td>
+                        <div class="position-relative mb-1" style="height: 20px;">
+                            <div class="progress" style="height: 100%;">
+                                <div class="progress-bar 
+                                    {% if sub.display_status == 'Pending' %}bg-warning
+                                    {% elif sub.display_status == 'In Progress' %}bg-info
+                                    {% elif sub.display_status == 'Completed' %}bg-success
+                                    {% elif sub.display_status == 'Not Completed' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}"
+                                    role="progressbar"
+                                    style="width: {{ sub.progress }}%; height: 100%;"
+                                    aria-valuenow="{{ sub.progress }}"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100">
+                                </div>
+                            </div>
+
+                            <span class="position-absolute w-100 text-center"
+                                  style="top:0; left:0; line-height:20px; font-size:12px; color:black;">
+                                {{ sub.progress }}%
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="badge 
+                            {% if sub.display_status == 'Pending' %}bg-warning 
+                            {% elif sub.display_status == 'In Progress' %}bg-info 
+                            {% elif sub.display_status == 'Completed' %}bg-success
+                            {% elif sub.display_status == 'Not Completed' %}bg-danger
+                            {% else %}bg-secondary{% endif %}">
+                            {{ sub.display_status }}
+                        </span>
+                    </td>
+
+                    <!-- Submitted On -->
+                    <td>{{ sub.updated_at|date:"Y-m-d H:i" }}</td>
+
+                    <!-- Daily Updates Button -->
+                    <td>
+                        <a href="{% url 'tl_all_exec_submissions' sub.assignment.id %}" 
+                                class="btn btn-sm btn-outline-success"  style="border-radius:20px;">
+                                    <i class="fas fa-history"></i> Daily Updates
+                        </a>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+        <p class="alert alert-info text-center">No submissions from executives yet.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% extends "base4.html" %}
+{% load static %}
+
+{% block title %}Executive Dashboard{% endblock %}
+
+{% block style %}
+<style>
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.dashboard-card {
+    background: #161b22;
+    border: 2px solid aqua;
+    border-radius: 12px;
+    padding: 1.5rem;
+    color: #fff;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.dashboard-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 15px rgba(0,255,255,0.2);
+}
+.dashboard-card h3 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+.dashboard-card p {
+    color: #ccc;
+}
+
+/* Task list */
+.task-list {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.task-card {
+    background: #161b22;
+    border: 1px solid #444;
+    border-radius: 10px;
+    padding: 1rem;
+    transition: background 0.2s;
+}
+.task-card:hover {
+    background: #0d1117;
+}
+
+.progress-bar {
+    background-color: #18e0ff;
+    height: 8px;
+    border-radius: 4px;
+}
+/* Badge styling */
+.badge-notification {
+    background: #ff4d4f;
+    color: #fff;
+    font-weight: 600;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<h3 class="text-white mb-4">Executive Dashboard</h3>
+
+<!-- Dashboard Stats -->
+<div class="dashboard-cards">
+    <div class="dashboard-card">
+        <h3>{{ total_tasks }}</h3>
+        <p>Total Tasks</p>
+    </div>
+    <div class="dashboard-card">
+        <h3>{{ pending_tasks }}</h3>
+        <p>Pending Tasks</p>
+    </div>
+    <div class="dashboard-card">
+        <h3>{{ completed_tasks }}</h3>
+        <p>Completed Tasks</p>
+    </div>
+    <div class="dashboard-card">
+        <h3>{{ overdue_tasks }}</h3>
+        <p>Overdue Tasks</p>
+    </div>
+</div>
+
+<!-- Notifications -->
+<h4 class="text-white mb-3">
+    Notifications 
+    <span class="badge badge-notification" id="notificationBadge" data-count="{{ notification_count }}">
+        {{ notification_count }}
+    </span>
+</h4>
+
+{% for notification in notifications %}
+<div id="note-{{ notification.id }}" class="task-card mb-3">
+    <p><strong>Team Leader:</strong> {{ notification.exec_task.task.assigned_tl.get_full_name }}</p>
+    <p><strong>Task:</strong> {{ notification.exec_task.task.work_requirement }}</p>
+    <button class="btn btn-info btn-sm view-task-btn"
+        data-toggle="modal"
+        data-target="#tlTaskModal{{ notification.exec_task.id }}"
+        data-notification-id="{{ notification.id }}">
+        View Task
+    </button>
+
+</div>
+
+
+
+<!-- Modal for this task -->
+<div class="modal fade" id="tlTaskModal{{ notification.exec_task.id }}">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" style="color: aqua;">Task Details</h5>
+        <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Client Name:</strong> {{ notification.exec_task.task.client_name }}</p>
+        <p><strong>Client Email:</strong> {{ notification.exec_task.task.client_email }}</p>
+        <p><strong>Main Task:</strong> {{ notification.exec_task.task.work_requirement }}</p>
+        <p><strong>Task Description:</strong> {{ notification.exec_task.task.task_description }}</p>
+        <p><strong>Portion Assigned:</strong> {{ notification.exec_task.portion_of_task }}</p>
+        <p><strong>Start Date:</strong> {{ notification.exec_task.start_date|date:"d-m-Y" }}</p>
+        <p><strong>End Date:</strong> {{ notification.exec_task.end_date|date:"d-m-Y" }}</p>
+        <p><strong>Attachment:</strong> 
+          {% if notification.exec_task.attachment %}
+          <a href="{{ notification.exec_task.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-info">View</a>
+          {% else %}
+          None
+          {% endif %}
+        </p>
+        <p><strong>Assigned By TL:</strong> {{ notification.exec_task.task.assigned_tl.get_full_name }}</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+{% endfor %}
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const buttons = document.querySelectorAll('.view-task-btn');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', function () {
+
+            const notificationId = this.dataset.notificationId;
+
+            fetch(`/mark_notification_read/${notificationId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+
+                    const badge = document.getElementById('notificationBadge');
+                    if (badge) {
+                        let count = parseInt(badge.dataset.count);
+                        count = Math.max(0, count - 1);
+                        badge.dataset.count = count;
+                        badge.textContent = count;
+                    }
+
+                    // REMOVE THE NOTIFICATION BLOCK WITHOUT REFRESH
+                    const block = document.getElementById("note-" + notificationId);
+                    if (block) {
+                        block.style.transition = "0.5s";
+                        block.style.opacity = "0";
+                        setTimeout(() => block.remove(), 500);
+                    }
+                }
+            });
+        });
+    });
+});
+</script>
+
+{% endblock %}

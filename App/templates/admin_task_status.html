@@ -1,0 +1,76 @@
+{% extends "base2.html" %}
+{% load custom_filters %}
+
+{% block title %}Task Status{% endblock %}
+
+{% block content %}
+<style>
+
+    .fixed-col {
+        max-width: 260px;
+        white-space: normal;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+</style>
+
+<div class="container mt-3">
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;"><i class="fas fa-chart-bar"></i> Task Status Overview</h3>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-bordered text-center">
+            <thead style="background:aqua; color:black;">
+                <tr>
+                    <th>SL No</th>
+                    <th>Task</th>
+                    <th>Client</th>
+                    <th>Assigned TL</th>
+                    <th>Status</th>
+                    <th>Submissions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td class="fixed-col">{{ task.work_requirement|truncatewords:10 }}</td>
+
+                    <td>
+                        {{ task.client_name }} <br>
+                        <small>{{ task.client_email }}</small>
+                    </td>
+
+                    <td>
+                        {{ task.assigned_tl.first_name }} {{ task.assigned_tl.last_name }}<br>
+                        <small class="text-info">({{ task.assigned_tl.teamleader.department.deptName }})</small>
+                    </td>
+
+                   <td>
+                        {% with s=final_status|get_item:task.id %}
+                            <span class="badge 
+                                {% if s == 'Pending' %}badge-warning
+                                {% elif s == 'In Progress' %}badge-info
+                                {% elif s == 'Completed' %}badge-success
+                                {% elif s == 'Not Completed' %}badge-danger
+                                {% else %}badge-secondary{% endif %}">
+                                {{ s }}
+                            </span>
+                        {% endwith %}
+                    </td>
+
+                    <!-- DAILY WORK BUTTON -->
+                    <td>
+                        <a href="{% url 'task_updates' task.id %}" class="btn btn-sm btn-outline-success" style="border-radius: 20px;"><i class="fas fa-list"></i> Submissions</a>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+
+
+        </table>
+    </div>
+</div>
+{% endblock %}

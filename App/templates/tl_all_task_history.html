@@ -1,0 +1,87 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block title %}All TL Submissions{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;">
+        <i class="fas fa-list"></i> Daily Updates
+    </h3>
+
+    <div class="card" style="background:#161b22; border:2px solid aqua; border-radius:12px; padding:20px;">
+        <h5 style="color:aqua;"><strong>Task:</strong> {{ task.work_requirement }}</h5>
+        <p><strong>Client:</strong> {{ task.client_name }} ({{ task.client_email }})</p>
+    </div>
+
+    <hr style="border-color:aqua; opacity:0.3;">
+
+    {% if submissions %}
+    <div class="table-responsive">
+        <table class="table table-dark table-bordered table-hover text-center">
+            <thead>
+                <tr>
+                    <th>SL No</th>
+                    <th>Progress (%)</th>
+                    <th>Daily Update</th>
+                    <th>Attachment</th>
+                    <th>Submitted On</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for s in submissions %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        <div class="position-relative mb-1" style="height: 20px;">
+                        <div class="progress" style="height: 100%;">
+                            <div class="progress-bar
+                                {% if s.display_status == 'Pending' %}bg-warning
+                                {% elif s.display_status == 'In Progress' %}bg-info
+                                {% elif s.display_status == 'Completed' %}bg-success
+                                {% elif s.display_status == 'Not Completed' %}bg-danger
+                                {% else %}bg-secondary{% endif %}"
+                                role="progressbar"
+                                style="width: {{ s.progress }}%; height: 100%;"
+                                aria-valuenow="{{ s.progress }}"
+                                aria-valuemin="0"
+                                aria-valuemax="100">
+                            </div>
+                        </div>
+                        <span class="position-absolute w-100 text-center" style="top: 0; left: 0; line-height: 20px; font-size: 12px; color: black;">
+                            {{ s.progress }}%
+                        </span>
+                    </div>
+                </td>
+
+                    <td style="max-width:300px; white-space:normal;">
+                        {{ s.daily_update }}
+                    </td>
+
+                    <td>
+                        {% if s.attachment %}
+                            <a href="{{ s.attachment.url }}" target="_blank" 
+                               class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-paperclip"></i> File
+                            </a>
+                        {% else %}
+                            <span class="text-muted">None</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ s.updated_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+        <p class="alert alert-info text-center">No submissions found for this task.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

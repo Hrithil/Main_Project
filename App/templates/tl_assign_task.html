@@ -1,0 +1,250 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block title %}Assign Task to Executive{% endblock %}
+
+{% block style %}
+<style>
+    .task-card {
+        background-color: #161b22;
+        border: 2px solid aqua;
+        border-radius: 12px;
+        padding: 25px;
+    }
+
+    label {
+        font-weight: bold;
+        color: aqua;
+    }
+
+    .form-control, .form-select {
+        background: #0d1117;
+        border: 1px solid aqua;
+        color: white;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background: #0d1117;
+        border-color: #0dcaf0;
+        box-shadow: 0 0 2px aqua;
+        color: white;
+    }
+
+    .btn-submit {
+        background: aqua;
+        color: black;
+        font-weight: bold;
+        border-radius: 25px;
+        padding: 10px 20px;
+        transition: 0.3s;
+        border: none;
+    }
+
+    .btn-submit:hover {
+        background: #0dcaf0;
+        color: black;
+        box-shadow: 0 0 5px aqua;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-3">
+
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;"><i class="fas fa-share"></i> Assign Tasks to Executives</h3>
+
+    <div class="task-card">
+
+        <!-- FORM START -->
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- TASK BASIC DETAILS -->
+            <h5 style="color:white; border-bottom:1px solid aqua; padding-bottom:5px;">
+                Task Details
+            </h5>
+
+            <div class="form-group mt-3">
+                <label>Task Title / Work Requirement</label>
+                <input type="text" class="form-control" value="{{ task.work_requirement }}" disabled style="background: #0d1117;">
+            </div>
+
+            <div class="form-group mt-3">
+                <label>Task Description</label>
+                <textarea class="form-control" rows="3" style="background: #0d1117;" disabled>{{ task.task_description }}</textarea>
+            </div>
+
+            <p>
+            <label>Admin Assigned Duration:</label> {{ task.start_date }} - {{ task.end_date }}
+            </p>
+            <input type="hidden" id="admin_start" value="{{ task.start_date|date:'Y-m-d' }}">
+<input type="hidden" id="admin_end" value="{{ task.end_date|date:'Y-m-d' }}">
+
+
+            <div class="form-group mt-3">
+                <label>Admin Attachment</label><br>
+
+                {% if task.attachment %}
+  
+                    <a href="{{ task.attachment.url }}" class="btn btn-outline-info btn-sm" target="_blank"><i class="fas fa-eye"></i> File</a>
+
+    
+                {% else %}
+                    <span class="text-secondary">No attachment provided.</span>
+                {% endif %}
+            </div>
+
+            <!-- ASSIGNMENT DETAILS -->
+            <h5 class="mt-4" style="color:white;border-bottom:1px solid aqua; padding-bottom:5px;">
+                Assign to Executive
+            </h5>
+
+            <div class="form-group mt-3">
+                <label>Select Executive</label>
+                <select name="executive" class="form-control" required>
+                    <option value="" disabled selected>-- Select Executive --</option>
+
+                    {% for exec in executives %}
+                        <option value="{{ exec.id }}">
+                            {{ exec.user.first_name }} {{ exec.user.last_name }} 
+                            ({{ exec.department.deptName }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- PORTION OF WORK -->
+            <div class="form-group mt-3">
+                <label>Portion of Task</label>
+                <textarea name="portion" class="form-control" rows="3" placeholder="Describe portion of the task" required></textarea>
+            </div>
+
+            <!-- DATES -->
+            <div class="form-row mt-3">
+                <div class="form-group col-md-6">
+                    <label>Start Date</label>
+                    <input type="date" name="start_date" class="form-control" required>
+                </div>
+
+                <div class="form-group col-md-6">
+                    <label>End Date</label>
+                    <input type="date" name="end_date" class="form-control" required>
+                </div>
+            </div>
+
+            <!-- OPTIONAL ATTACHMENT -->
+            <div class="form-group mt-3">
+                <label>Attachment (optional)</label>
+                <input type="file" name="attachment" class="form-control">
+            </div>
+
+            <button class="btn btn-submit btn-block mt-4">Assign Task</button>
+        </form>
+        <!-- FORM END -->
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const adminStart = document.getElementById("admin_start").value;
+    const adminEnd = document.getElementById("admin_end").value;
+
+    const startInput = document.querySelector("input[name='start_date']");
+    const endInput = document.querySelector("input[name='end_date']");
+
+    // Create error message elements
+    const startError = document.createElement("div");
+    startError.style.color = "red";
+    startError.style.fontSize = "13px";
+    startInput.parentNode.appendChild(startError);
+
+    const endError = document.createElement("div");
+    endError.style.color = "red";
+    endError.style.fontSize = "13px";
+    endInput.parentNode.appendChild(endError);
+
+    function setError(input, errorBox, message) {
+        input.style.border = "2px solid red";
+        errorBox.textContent = message;
+    }
+
+    function clearError(input, errorBox) {
+        input.style.border = "1px solid aqua";
+        errorBox.textContent = "";
+    }
+
+    function validateStart() {
+        const today = new Date().toISOString().split("T")[0];
+        const value = startInput.value;
+
+        clearError(startInput, startError);
+
+        if (!value) {
+            setError(startInput, startError, "Start date is required.");
+            return false;
+        }
+
+        if (value < today) {
+            setError(startInput, startError, "Start date cannot be before today.");
+            return false;
+        }
+
+        if (value < adminStart) {
+            setError(
+                startInput,
+                startError,
+                `Start date cannot be before admin start date (${adminStart}).`
+            );
+            return false;
+        }
+
+        return true;
+    }
+
+    function validateEnd() {
+        const value = endInput.value;
+        const startValue = startInput.value;
+
+        clearError(endInput, endError);
+
+        if (!value) {
+            setError(endInput, endError, "End date is required.");
+            return false;
+        }
+
+        if (startValue && value < startValue) {
+            setError(endInput, endError, "End date cannot be before start date.");
+            return false;
+        }
+
+        if (value > adminEnd) {
+            setError(
+                endInput,
+                endError,
+                `End date cannot be after admin end date (${adminEnd}).`
+            );
+            return false;
+        }
+
+        return true;
+    }
+
+    startInput.addEventListener("change", validateStart);
+    endInput.addEventListener("change", validateEnd);
+
+    document.querySelector("form").addEventListener("submit", function (e) {
+        const s = validateStart();
+        const e1 = validateEnd();
+
+        if (!s || !e1) e.preventDefault(); // stop submit
+    });
+});
+</script>
+
+
+
+
+{% endblock %}

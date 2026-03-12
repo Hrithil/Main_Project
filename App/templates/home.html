@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home | DMS Portal{% endblock %}
+
+{% block style %}
+<style>
+
+    .hero-section {
+        text-align: center;
+        padding: 80px 20px;
+        background: linear-gradient(to bottom, #0d1117, #0f141a);
+        border-bottom: 2px solid aqua;
+    }
+
+    .hero-section h1 {
+        font-size: 2.8rem;
+        font-weight: bold;
+        color: white;
+    }
+
+    .hero-section p {
+        font-size: 1.2rem;
+        color: #c9d1d9;
+        margin-top: 10px;
+    }
+
+    .hero-btn {
+        margin-top: 25px;
+        padding: 10px 25px;
+        border-radius: 25px;
+        font-weight: bold;
+        transition: 0.3s ease;
+    }
+
+    .hero-btn:hover {
+        background-color: aqua !important;
+        color: black !important;
+        box-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+    }
+
+    .features {
+        padding: 60px 20px;
+    }
+
+    .feature-box {
+        background: #161b22;
+        padding: 25px;
+        border-radius: 10px;
+        border: 1px solid aqua;
+        transition: 0.3s ease;
+        height: 100%;
+    }
+
+    .feature-box:hover {
+        background-color: #1a212c;
+        transform: translateY(-5px);
+        box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+    }
+
+    .feature-box i {
+        color: aqua;
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    .feature-box h5 {
+        color: aqua;
+        font-weight: bold;
+    }
+
+    .feature-box p {
+        color: #d0d7de;
+    }
+
+    /* SERVICES SECTION */
+    .services-section {
+        padding: 60px 20px;
+        background-color: #0d1117;
+    }
+
+    .service-box {
+        background: #161b22;
+        padding: 25px;
+        text-align: center;
+        border-radius: 10px;
+        border: 1px solid aqua;
+        transition: 0.3s ease;
+        height: 100%;
+    }
+
+    .service-box:hover {
+        background-color: #1a212c;
+        transform: translateY(-5px);
+        box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+    }
+
+    .service-box i {
+        color: aqua;
+        font-size: 1.8rem;
+        margin-bottom: 12px;
+    }
+
+    .service-box h6 {
+        color: aqua;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero-section">
+    <h1>Welcome to the DMS Portal</h1>
+    <p>The complete Digital Marketing Management System for Admins, Team Leaders, and Executives.</p>
+
+    <a href="{% url 'login' %}" class="btn btn-info hero-btn">Login</a>
+    <a href="{% url 'signup' %}" class="btn btn-outline-info hero-btn">Register</a>
+</section>
+
+<!-- FEATURES SECTION -->
+<section class="features container">
+    <h2 class="text-center mb-5" style="color: white;">What You Can Do</h2>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="feature-box text-center">
+                <i class="fas fa-user-shield"></i>
+                <h5>Admin Controls</h5>
+                <p>Create tasks, manage clients, assign work to Team Leaders, and monitor the system.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="feature-box text-center">
+                <i class="fas fa-users-cog"></i>
+                <h5>Team Leader Panel</h5>
+                <p>Manage your department, assign tasks to Executives, and track progress.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="feature-box text-center">
+                <i class="fas fa-tasks"></i>
+                <h5>Executive Workspace</h5>
+                <p>Submit daily progress, upload work files, and manage assigned projects easily.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SERVICES SECTION -->
+<section class="services-section container">
+    <h2 class="text-center mb-5" style="color: white;">Our Digital Marketing Services</h2>
+
+    <div class="row">
+
+        {% comment %} SERVICE ITEMS {% endcomment %}
+
+        <div class="col-md-4 mb-4">
+            <div class="service-box">
+                <i class="fas fa-share-alt"></i>
+                <h6>SMO (Social Media Optimization)</h6>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="service-box">
+                <i class="fas fa-bullhorn"></i>
+                <h6>SMM (Social Media Marketing)</h6>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="service-box">
+                <i class="fas fa-chart-line"></i>
+                <h6>SEM / PPC Advertising</h6>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="service-box">
+                <i class="fas fa-envelope"></i>
+                <h6>Email Marketing</h6>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="service-box">
+                <i class="fas fa-pen-nib"></i>
+                <h6>Content Marketing</h6>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="service-box">
+                <i class="fas fa-handshake"></i>
+                <h6>Affiliate Marketing</h6>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="service-box">
+                <i class="fas fa-mobile-alt"></i>
+                <h6>Mobile Marketing</h6>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="service-box">
+                <i class="fas fa-video"></i>
+                <h6>Video Marketing</h6>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="service-box">
+                <i class="fas fa-filter"></i>
+                <h6>Leads Generation</h6>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

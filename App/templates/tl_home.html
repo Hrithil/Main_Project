@@ -1,0 +1,182 @@
+{% extends "base3.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}TL Dashboard{% endblock %}
+
+{% block style %}
+<style>
+/* Dashboard Cards */
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.dashboard-card {
+    background: #161b22;
+    border: 2px solid aqua;
+    border-radius: 12px;
+    padding: 1.5rem;
+    color: #fff;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.dashboard-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 15px rgba(0,255,255,0.2);
+}
+
+.dashboard-card h3 {
+    margin-bottom: 0.5rem;
+    font-size: 2rem;
+}
+.dashboard-card p {
+    font-size: 1rem;
+    color: #ccc;
+}
+
+/* Notifications */
+.notifications {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.notification-card {
+    background: #161b22;
+    border: 1px solid #444;
+    border-radius: 10px;
+    padding: 1rem;
+    transition: background 0.2s;
+}
+.notification-card:hover {
+    background: #0d1117;
+}
+
+.btn-view {
+    background: #18e0ff;
+    border: none;
+    color: #000;
+    font-weight: 600;
+}
+.btn-view:hover {
+    background: #0fbad6;
+}
+
+/* Badge styling */
+.badge-notification {
+    background: #ff4d4f;
+    color: #fff;
+    font-weight: 600;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<h3 class="text-white mb-4">TL Dashboard</h3>
+
+<!-- Dashboard Stats -->
+<div class="dashboard-cards">
+    <div class="dashboard-card">
+        <h3>{{ total_tasks }}</h3>
+        <p>Total Tasks Assigned</p>
+    </div>
+    <div class="dashboard-card">
+        <h3>{{ pending_tasks }}</h3>
+        <p>Pending Tasks</p>
+    </div>
+    <div class="dashboard-card">
+        <h3>{{ completed_tasks }}</h3>
+        <p>Completed Tasks</p>
+    </div>
+    <div class="dashboard-card">
+        <h3>{{ overdue_tasks }}</h3>
+        <p>Overdue Tasks</p>
+    </div>
+</div>
+
+
+<!-- Notifications -->
+<h4 class="text-white mb-3">
+    Notifications 
+    <span class="badge badge-notification" id="notificationBadge" data-count="{{ notification_count }}">
+        {{ notification_count }}
+    </span>
+</h4>
+
+<div class="notifications">
+{% for n in notifications %}
+<div id="tl-note-{{ n.id }}" class="notification-card mb-3">
+    <p><strong>Client:</strong> {{ n.task.client_name }}</p>
+    <p><strong>Work:</strong> {{ n.task.work_requirement }}</p>
+    <p><strong>Service:</strong> {{ n.task.service.serviceName }}</p>
+
+    <button class="btn btn-view btn-sm view-btn" data-toggle="modal" data-target="#tlTaskModal{{ n.id }}" data-id="{{ n.id }}">
+        View Task
+    </button>
+</div>
+
+<!-- Modal (same as your previous modals) -->
+<div class="modal fade" id="tlTaskModal{{ n.id }}">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" style="color: aqua;">Task Details</h5>
+        <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Client Name:</strong> {{ n.task.client_name }}</p>
+        <p><strong>Client Email:</strong> {{ n.task.client_email }}</p>
+        <p><strong>Work Requirement:</strong> {{ n.task.work_requirement }}</p>
+        <p><strong>Task Description:</strong> {{ n.task.task_description }}</p>
+        <p><strong>Start:</strong> {{ n.task.start_date|date:"d-m-Y" }}</p>
+        <p><strong>End:</strong> {{ n.task.end_date|date:"d-m-Y" }}</p>
+        <p><strong>Attachment:</strong> 
+          {% if n.task.attachment %}
+          <a href="{{ n.task.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-info">View</a>
+          {% else %}
+          None
+          {% endif %}
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endfor %}
+</div>
+
+<script>
+document.querySelectorAll(".view-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+        const id = this.dataset.id;
+        fetch(`/mark_tl_notification_read/${id}/`, {
+            method: "POST",
+            headers: { "X-CSRFToken": "{{ csrf_token }}" }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                const badge = document.getElementById("notificationBadge");
+                let count = parseInt(badge.dataset.count) - 1;
+                badge.dataset.count = count;
+                badge.textContent = count;
+
+                const card = document.getElementById("tl-note-" + id);
+                card.style.opacity = "0";
+                setTimeout(() => card.remove(), 400);
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

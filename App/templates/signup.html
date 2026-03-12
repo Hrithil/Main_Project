@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Signup | DMS Portal{% endblock %}
+
+{% block style %}
+<style>
+
+    .signup-section {
+        padding: 70px 20px;
+        min-height: 80vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .signup-box {
+        background: #161b22;
+        width: 100%;
+        max-width: 480px;
+        padding: 35px;
+        border-radius: 12px;
+        border: 1px solid aqua;
+    }
+
+    .signup-box h2 {
+        color: white;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 25px;
+    }
+
+
+    /* INPUT FIELDS */
+    .form-control {
+        background-color: #0d1117 !important;
+        border: 1px solid aqua !important;
+        color: white !important;
+        padding: 10px;
+    }
+
+    .form-control::placeholder {
+        color: #9aa0a6;
+    }
+
+    /* Fix dropdown text not fully visible */
+    select.form-control {
+        background-color: #0d1117 !important;
+        border: 1px solid aqua !important;
+        color: white !important;
+        padding: 8px 14px !important; /* increased padding */
+        height: auto !important;
+        appearance: none !important;
+    }
+
+    /* Fix inside options */
+    select.form-control option {
+        padding: 10px !important;
+        background-color: #0d1117 !important;
+        color: white !important;
+    }
+
+    /* Custom dropdown arrow */
+    .select-wrapper {
+        position: relative;
+    }
+
+    .select-wrapper:after {
+        content: "\25BC"; /* ▼ arrow */
+        font-size: 10px;
+        color: aqua;
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    /* Prevent double-border glow */
+    select.form-control:focus {
+        outline: none !important;
+        box-shadow: 0 0 5px rgba(0,255,255,0.5);
+        border-color: aqua !important;
+    }
+
+    /* BUTTON */
+    .signup-btn {
+        background-color: aqua;
+        color: black;
+        font-weight: bold;
+        border-radius: 25px;
+        padding: 10px;
+        transition: 0.3s ease;
+    }
+
+    .signup-btn:hover {
+        background-color: #0dcaf0;
+        color: white;
+    }
+
+    /* Extra links */
+    .extra-links {
+        text-align: center;
+        margin-top: 15px;
+    }
+
+    .extra-links a {
+        color: aqua;
+        text-decoration: none;
+    }
+
+    .extra-links a:hover {
+        text-decoration: underline;
+    }
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<section class="signup-section">
+
+    <div class="signup-box">
+        <h2><i class="fas fa-user-plus"></i> Signup</h2>
+
+        <form method="POST" action="{% url 'signup_fun' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="password" style="color:aqua; font-weight:bold;">First Name</label>
+                <input type="text" name="fname" class="form-control"
+                        required>
+            </div>
+
+            <div class="form-group">
+                <label for="password" style="color:aqua; font-weight:bold;">Last Name</label>
+                <input type="text" name="lname" class="form-control"
+                        required>
+            </div>
+
+            <div class="form-group">
+                <label for="password" style="color:aqua; font-weight:bold;">Username</label>
+                <input type="text" name="uname" class="form-control"
+                        required>
+            </div>
+
+            <div class="form-group">
+                <label for="password" style="color:aqua; font-weight:bold;">Address</label>
+                <input type="text" name="adrs" class="form-control"
+                        required>
+            </div>
+
+            <div class="form-group">
+                <label for="password" style="color:aqua; font-weight:bold;">Contact Number</label>
+                <input type="tel" name="phone" class="form-control"
+
+                       maxlength="10" pattern="[0-9]{10}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password" style="color:aqua; font-weight:bold;">Email Address</label>
+                <input type="email" name="mail" class="form-control"
+                       placeholder="example@gmail.com" required>
+            </div>
+
+            <!-- Designation -->
+             <label for="password" style="color:aqua; font-weight:bold;">Designation</label>
+            <div class="form-group select-wrapper">
+
+                <select name="designation" class="form-control" required>
+                    <option value="" disabled selected>Select Designation</option>
+                    <option value="Team Leader">Team Leader</option>
+                    <option value="Executive">Executive</option>
+                </select>
+            </div>
+
+            <!-- Department -->
+             <label for="password" style="color:aqua; font-weight:bold;">Department</label>
+            <div class="form-group select-wrapper">
+
+                <select name="department" class="form-control" required>
+                    <option value="" disabled selected>Select Department</option>
+                    {% for dep in departments %}
+                        <option value="{{ dep.id }}">{{ dep.deptName }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="password" style="color:aqua; font-weight:bold;">Profile Image</label>
+                <input type="file" name="image" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn signup-btn btn-block mt-3">
+                Create Account
+            </button>
+
+            <div class="extra-links">
+                <p class="mt-3">Already have an account?
+                    <a href="{% url 'login' %}">Login here</a>
+                </p>
+            </div>
+
+        </form>
+    </div>
+
+</section>
+
+{% endblock %}

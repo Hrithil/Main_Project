@@ -1,0 +1,84 @@
+{% extends "base3.html" %}
+{% block title %}Reset Password{% endblock %}
+
+{% block style %}
+<style>
+    .reset-input {
+        background-color: #0d1117;
+        border: 1px solid aqua;
+        color: white;
+        padding: 10px;
+    }
+
+    .reset-input::placeholder {
+        color: #aaa;
+    }
+
+    .btn-submit {
+        background: aqua;
+        color: black;
+        font-weight: bold;
+        border-radius: 25px;
+        padding: 5px 20px;
+        transition: 0.3s;
+        border: none;
+    }
+
+    .btn-submit:hover {
+        background: #0dcaf0;
+        color: black;
+        box-shadow: 0 0 2px aqua;
+    }
+    .btn-cancel {
+        background: grey;
+        color: black;
+        font-weight: bold;
+        border-radius: 25px;
+        padding: 5px 20px;
+        transition: 0.3s;
+        border: none;
+    }
+
+    .btn-cancel:hover {
+        background: #595858;
+        color: black;
+        box-shadow: 0 0 5px grey;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="mx-auto" style="max-width: 500px; background: #161b22; padding: 25px; border-radius: 12px; border: 3px solid aqua;">
+    <h2 class="text-center mb-4" style="color:aqua;">Reset Password</h2>
+
+    <form action="{% url 'tl_reset_password_fun' %}" method="POST">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <input type="password" name="currentpass" class="reset-input form-control" placeholder="Current Password" required>
+      </div>
+
+      <div class="form-group">
+        <input type="password" name="newpass" class="reset-input form-control" placeholder="New Password" minlength="8"
+                required
+                title="Minimum 8 characters, at least 1 uppercase letter, 1 number, and 1 special character">
+        </div>
+
+        <div class="form-group">
+        <input type="password" name="confirmpass" class="reset-input form-control" placeholder="Confirm Password" minlength="8"
+                required
+                title="Passwords must match the criteria above">
+        </div>
+
+        <div class="text-center">
+          <button type="submit" class="btn btn-submit">Reset Password</button>
+              <a href="{% url 'tl_profile' %}" class="btn btn-cancel">
+                Cancel
+              </a>
+        </div>
+      
+    </form>
+  </div>
+</div>
+{% endblock %}

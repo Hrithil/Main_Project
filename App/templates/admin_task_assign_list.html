@@ -1,0 +1,169 @@
+{% extends 'base2.html' %}
+{% block title %}Assign Tasks{% endblock %}
+
+{% block style %}
+<style>
+.btn.disabled, 
+.btn:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container mt-3">
+
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;">
+        <i class="fas fa-eye"></i> View Tasks
+    </h3>
+    
+    <div class="row mb-3">
+    <div class="col-md-12 d-flex justify-content-end">
+
+        <select id="deptFilter" class="form-control"
+                style="width:250px; background:#0d1117; color:white; border:1px solid aqua;">
+            <option value="all">All Departments</option>
+
+            {% for d in departments %}
+                <option value="{{ d.deptName }}">{{ d.deptName }}</option>
+            {% endfor %}
+        </select>
+
+    </div>
+</div>
+
+
+    {% if tasks %}
+        <div class="table-responsive">
+            <table class="table table-dark table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>SL No</th>
+                        <th>Client Name</th>
+                        <th>Work Requirement</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Department</th>
+                        <th>Assign</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for t in tasks %}
+                    <tr>
+                        <!-- SERIAL NUMBER -->
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>{{ t.client_name }}</td>
+
+                        <td>{{ t.work_requirement }}</td>
+
+                        <td>{{ t.start_date }}</td>
+
+                        <td>{{ t.end_date }}</td>
+
+                        <td>{{ t.department.deptName }}</td>
+
+                
+
+                        <td>
+                            <a href="{% url 'task_assign' t.id %}" 
+                               class="btn btn-sm btn-outline-success m-2" style="border-radius:20px;">
+                                <i class="fas fa-share"></i> Assign
+                            </a>
+                        </td>
+
+                        <td>
+                            {% if t.tl_is_completed %}
+                                <span class="btn btn-sm btn-info m-2 disabled" style="border-radius:20px;" aria-disabled="true" tabindex="-1">
+                                    <i class="fas fa-pen"></i>
+                                </span>
+                            {% else %}
+                                <a href="{% url 'edit_task' t.id %}"
+                                class="btn btn-sm btn-info m-2"
+                                style="border-radius:20px;">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                            {% endif %}
+
+
+                                <a href="{% url 'delete_task' t.id %}"
+                                class="btn btn-sm btn-danger m-2 
+                                        {% if t.has_tl_update %} disabled {% endif %}"
+                                style="border-radius:20px;">
+                                        <i class="fas fa-trash"></i>
+                            </a>
+
+
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    {% else %}
+        <div class="alert alert-info text-center">
+            No generated tasks available.
+        </div>
+    {% endif %}
+</div>
+
+
+<script>
+document.getElementById("deptFilter").addEventListener("change", function () {
+    let selected = this.value.toLowerCase();
+    let rows = document.querySelectorAll("table tbody tr");
+
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+        // skip placeholder row if already added
+        if (row.classList.contains("no-record-msg")) return;
+
+        let deptCol = row.querySelector("td:nth-child(6)").innerText.toLowerCase();
+
+        if (selected === "all" || deptCol === selected) {
+            row.style.display = "";
+            visibleCount++;
+        } else {
+            row.style.display = "none";
+        }
+    });
+
+    let tbody = document.querySelector("table tbody");
+    let existingMsg = document.querySelector(".no-record-msg");
+
+    // If no records → show message
+    if (visibleCount === 0) {
+        if (!existingMsg) {
+            let msgRow = document.createElement("tr");
+            msgRow.classList.add("no-record-msg");
+
+            msgRow.innerHTML = `
+                <td colspan="10" style="text-align:center; color:aqua; padding:15px;">
+                    No records found in this department
+                </td>
+            `;
+
+            tbody.appendChild(msgRow);
+        }
+    } else {
+        // Remove message when records exist
+        if (existingMsg) {
+            existingMsg.remove();
+        }
+    }
+
+});
+</script>
+
+
+
+{% endblock %}

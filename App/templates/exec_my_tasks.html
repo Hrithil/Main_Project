@@ -1,0 +1,89 @@
+{% extends 'base4.html' %}
+{% load static %}
+
+{% block title %}My Tasks{% endblock %}
+
+{% block style %}
+<style>
+    td.description {
+        width: 50px;
+        word-break: break-word;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid mt-3">
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;"><i class="fas fa-tasks"></i> My Tasks</h3>
+
+    {% if tasks %}
+    <div class="table-responsive">
+        <table class="table table-dark table-bordered text-center">
+            <thead>
+                <tr>
+                    <th>SL No</th>
+                    <th>Main Task</th>
+                    <th>Portion Assigned</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Status</th>
+                    <th>Assigned TL</th>
+                    <th>Attachment</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for t in tasks %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td class="description">
+                        <strong>{{ t.task.work_requirement }}</strong><br>
+                        <small class="text-muted">{{ t.task.client_name }} | {{ t.task.service.serviceName }}</small>
+                    </td>
+                    <td class="description">{{ t.portion_of_task|default:"-" }}</td>
+                    <td>{{ t.start_date|date:"d-m-Y" }}</td>
+                    <td>{{ t.end_date|date:"d-m-Y" }}</td>
+
+                    <td>
+                        <span class="badge 
+                            {% if t.display_status == 'Pending' %}badge-warning
+                            {% elif t.display_status == 'In Progress' %}badge-info
+                            {% elif t.display_status == 'Completed' %}badge-success
+                            {% elif t.display_status == 'Not Completed' %}badge-danger
+                            {% else %}badge-secondary{% endif %}">
+                            {{ t.display_status }}
+                        </span>
+
+                    </td>
+
+                    <td>
+                        {{ t.task.assigned_tl.get_full_name|default:t.task.assigned_tl.username }}
+                        <br>
+                        <small class="text-info">({{ t.task.assigned_tl.teamleader.department.deptName }})</small>
+                    </td>
+
+                    <td>
+                        {% if t.attachment %}
+                            <a href="{{ t.attachment.url }}" download class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-paperclip"></i> File
+                            </a>
+                        {% else %}
+                            <span class="text-muted">None</span>
+                        {% endif %}
+                    </td>
+                    
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <p class="alert alert-info text-center">No tasks assigned to you yet.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

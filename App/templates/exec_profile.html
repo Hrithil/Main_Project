@@ -1,0 +1,107 @@
+{% extends 'base4.html' %}
+{% load static %}
+
+{% block title %}Profile{% endblock %}
+
+{% block style %}
+<style>
+    .card {
+        background-color: #161b22;
+        border: 2px solid aqua;
+        border-radius: 12px;
+        padding: 25px;
+    }
+
+    .btn-edit {
+        background: aqua;
+        color: black;
+        font-weight: bold;
+        border-radius: 25px;
+        padding: 10px 15px;
+        transition: 0.3s;
+        border: none;
+    }
+
+    .btn-edit:hover {
+        background: #12ede5;
+        color: black;
+        box-shadow: 0 0 5px aqua;
+    }
+
+    .btn-reset {
+        color: black;
+        font-weight: bold;
+        border-radius: 25px;
+        padding: 10px 15px;
+        transition: 0.3s;
+        border: none;
+    }
+
+    .btn-reset:hover {
+        background: #fff707;
+        color: black;
+        box-shadow: 0 0 5px yellow;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+    <h3 class="text-center mb-4" style="color:aqua; font-weight:bold;"><i class="fas fa-user"></i> My Profile</h3>
+
+    <div class="card shadow-lg p-3">
+
+        <div class="row">
+
+            <!-- PROFILE IMAGE -->
+            <div class="col-md-3 text-center mb-3">
+                {% if exec.image %}
+                    <img src="{{ exec.image.url }}" class="rounded-circle border border-info"
+                         style="width: 150px; height: 150px; object-fit: cover;">
+                {% else %}
+                    <img src="{% static 'images/default_profile.png' %}" 
+                         class="rounded-circle border border-info"
+                         style="width: 150px; height: 150px;">
+                {% endif %}
+            </div>
+
+            <!-- PROFILE INFO -->
+            <div class="col-md-9">
+
+                <h5 style="color:aqua;">User Details</h5>
+                <hr class="bg-secondary">
+
+                <p><strong>Name:</strong> {{ exec.user.first_name }} {{ exec.user.last_name }}</p>
+                <p><strong>Email:</strong> {{ exec.user.email }}</p>
+                <p><strong>Username:</strong> {{ exec.user.username }}</p>
+            </div>
+
+            <div class="col">
+                <h5 class="mt-3" style="color:aqua;">Professional Details</h5>
+                <hr class="bg-secondary">
+
+                <p><strong>Designation:</strong> {{ exec.designation }}</p>
+                <p><strong>Department:</strong> {{ exec.department.deptName }}</p>
+                <p><strong>Phone:</strong> {{ exec.phone }}</p>
+                <p><strong>Address:</strong> {{ exec.address }}</p>
+
+                <!-- BUTTONS -->
+                <div class="mt-4 text-center">
+                    <a href="{% url 'exec_edit_profile' %}" class="btn btn-edit mr-2">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </a>
+
+                    <a href="{% url 'exec_reset_page' %}" class="btn btn-reset btn-warning">
+                        <i class="fas fa-key"></i> Reset Password
+                    </a>
+                </div>
+            </div>
+            
+
+                
+        </div>
+    </div>
+
+</div>
+{% endblock %}

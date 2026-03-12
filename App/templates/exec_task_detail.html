@@ -1,0 +1,37 @@
+{% extends "base4.html" %}
+{% load static %}
+
+{% block title %}Executive Dashbaord{% endblock %}
+
+{% block style %}{% endblock %}
+
+
+{% block content %}
+
+<h3>Task Details</h3>
+<p><strong>Client Name:</strong> {{ assignment.task.client_name }}</p>
+<p><strong>Service:</strong> {{ assignment.task.service.serviceName }}</p>
+<p><strong>Work Requirement:</strong> {{ assignment.task.work_requirement }}</p>
+<p><strong>Portion Assigned:</strong> {{ assignment.portion_of_task }}</p>
+<p><strong>Start Date:</strong> {{ assignment.start_date|date:"d-m-Y" }}</p>
+<p><strong>End Date:</strong> {{ assignment.end_date|date:"d-m-Y" }}</p>
+<p><strong>Status:</strong> {{ assignment.status }}</p>
+
+{% if assignment.attachment %}
+<p><strong>Attachment:</strong> <a href="{{ assignment.attachment.url }}" target="_blank">View</a></p>
+{% endif %}
+
+<h4>Submissions / Updates</h4>
+{% if submissions %}
+  <ul>
+    {% for sub in submissions %}
+      <li>{{ sub.updated_at|date:"d-m-Y H:i" }} - {{ sub.progress }}% - {{ sub.daily_update }}</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No updates yet.</p>
+{% endif %}
+
+
+
+{% endblock %}

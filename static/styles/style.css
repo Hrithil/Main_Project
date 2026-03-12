@@ -1,0 +1,181 @@
+/* ---------------------------
+   GLOBAL PAGE STYLING
+---------------------------- */
+
+html, body {
+    height: 100%;
+}
+
+
+.main-content {
+    flex: 1; /* This pushes footer down */
+}
+
+
+body {
+  background-color: #0d1117;
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+html {
+  font-size: 100%;
+}
+
+@media (max-width: 992px) { html { font-size: 90%; } }
+@media (max-width: 768px) { html { font-size: 85%; } }
+@media (max-width: 576px) { html { font-size: 80%; } }
+
+/* ---------------------------
+   NAVBAR
+---------------------------- */
+nav {
+  background-color: #161b22;
+  border-bottom: 2px solid aqua;
+}
+
+.navbar-brand {
+  color: white !important;
+  font-weight: bold;
+  font-size: 1.3rem;
+}
+
+.navbar-brand i {
+  color: aqua !important;
+}
+
+.nav-link {
+  color: white !important;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+  color: aqua !important;
+}
+
+/* ---------------------------
+   FOOTER
+---------------------------- */
+footer {
+  background-color: #161b22;
+  color: white;
+  text-align: center;
+  padding: 15px;
+  border-top: 2px solid aqua;
+  margin-top: auto;
+}
+
+footer a {
+  color: aqua;
+  text-decoration: none;
+}
+
+/* ---------------------------
+   MODAL (CONTACT SUPPORT)
+---------------------------- */
+.modal-content {
+  background-color: #161b22;
+  color: white;
+  border: 2px solid aqua;
+  border-radius: 10px;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: aqua;
+}
+
+.modal-form {
+  background-color: #0d1117;
+  border: 1px solid aqua;
+  color: white;
+}
+
+.modal-form::placeholder {
+  color: #bbb;
+}
+
+.contact-btn {
+  color: white;
+  font-weight: bold;
+  border-radius: 25px;
+  padding: 6px 16px;
+  background-color: #0dcaf0;
+  transition: all 0.3s ease;
+}
+
+.contact-btn:hover {
+  background-color: aqua;
+  color: black;
+  box-shadow: 0 0 4px rgba(0, 255, 255, 0.6);
+}
+
+/* ---------------------------
+   ALERT & TOAST MESSAGES
+---------------------------- */
+.alert {
+  width: 80%;
+  max-width: 700px;
+  margin: 20px auto;
+  border-radius: 8px;
+  font-weight: 500;
+  padding: 10px 40px 10px 15px;
+  position: relative;
+  line-height: 1.4;
+}
+
+.alert .close {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.alert .close:hover {
+  opacity: 1;
+}
+
+#floating-messages {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3000;
+  width: 90%;
+  max-width: 700px;
+  text-align: center;
+}
+
+.toast-message {
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all 0.4s ease;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+}
+
+.toast-message.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Small screen improvements */
+@media (max-width: 576px) {
+  .alert {
+    width: 90%;
+    padding: 12px 35px 12px 12px;
+    font-size: 0.9rem;
+  }
+
+  .alert .close {
+    right: 8px;
+    font-size: 1rem;
+  }
+}

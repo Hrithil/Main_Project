@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+{% load static %}
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{% endblock %}</title>
+
+  <!-- Bootstrap & FontAwesome -->
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+
+  <!-- Bootstrap JS -->
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{% static 'styles/style.css' %}">
+
+  {% block style %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+
+      <a class="navbar-brand font-weight-bold" href="{% url 'home' %}">
+        <i class="fas fa-chart-line text-info"></i> DMS Portal
+      </a>
+
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+        <span class="text-info">☰</span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ml-auto">
+
+          <li class="nav-item mx-2">
+            <a href="{% url 'home' %}" class="nav-link">Home</a>
+          </li>
+
+          <li class="nav-item mx-2">
+            <a href="{% url 'about' %}" class="nav-link">About</a>
+          </li>
+
+          <li class="nav-item mx-2">
+            <a href="{% url 'signup' %}" class="nav-link">Register</a>
+          </li>
+
+          <li class="nav-item mx-2">
+            <a href="{% url 'login' %}" class="nav-link btn btn-info btn-sm text-dark font-weight-bold px-3">
+              <i class="fas fa-user"></i> Login
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- Floating Messages -->
+{% if messages %}
+<div id="floating-messages">
+    {% for message in messages %}
+        <div class="alert
+            {% if message.tags == 'error' %}alert-danger
+            {% else %}alert-{{ message.tags }}{% endif %}
+            alert-dismissible toast-message" role="alert">
+            <h6>{{ message }}</h6>
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+
+
+
+  <!-- Main Page Content -->
+<div class="main-content">
+        {% block content %}{% endblock %}
+    </div>
+
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white text-center py-3 mt-5">
+    <p class="m-0">
+      © 2025 Digital Marketing Management System |
+      <a href="#" data-toggle="modal" data-target="#contactModal">Contact Support</a>
+    </p>
+  </footer>
+
+
+  <!-- Contact Modal -->
+  <div class="modal fade" id="contactModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+
+      <div class="modal-content">
+        <div class="modal-header text-white">
+          <h5 class="modal-title">Contact Support</h5>
+          <button type="button" class="close text-white" data-dismiss="modal">
+            <span>&times;</span>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <form>
+            <div class="form-group">
+              <input type="text" class="form-control" placeholder="Your Name" required>
+            </div>
+
+            <div class="form-group">
+              <input type="email" class="form-control" placeholder="Your Email" required>
+            </div>
+
+            <div class="form-group">
+              <textarea class="form-control" rows="4" placeholder="Your Message" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-info btn-block">Send Message</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const alerts = document.querySelectorAll(".toast-message");
+
+    alerts.forEach((alert, i) => {
+      setTimeout(() => alert.classList.add("show"), 100 * i);
+
+      if (alert.classList.contains("alert-success") || alert.classList.contains("alert-info")) {
+        setTimeout(() => {
+          alert.classList.remove("show");
+          alert.style.opacity = 0;
+        }, 3000);
+
+        setTimeout(() => alert.remove(), 4000);
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
